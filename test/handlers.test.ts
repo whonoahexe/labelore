@@ -163,6 +163,20 @@ describe('RoadmapHandler', () => {
     expect(livePhases.map((p) => p.number)).toEqual(['5']);
   });
 
+  it('reads a bare-major version out of a <details> summary', () => {
+    const content = `## Phases\n\n<details>\n<summary>✅ v1 Realtime Engine + Design System (Phases 1-5): SHIPPED 2026-11-22</summary>\n\n### Phase 1: Foundation\n**Goal**: Ship it\n\n</details>\n`;
+    const result = RoadmapHandler.parse(raw('.planning/ROADMAP.md', content), ref('.planning/ROADMAP.md'));
+    const groups = result.structured?.milestoneGroups as { version: string | null }[];
+    expect(groups[0].version).toBe('v1');
+  });
+
+  it('yields no version for a summary without a standalone v-token', () => {
+    const content = `## Phases\n\n<details>\n<summary>Archived dev2 notes</summary>\n\n### Phase 1: Foundation\n**Goal**: Ship it\n\n</details>\n`;
+    const result = RoadmapHandler.parse(raw('.planning/ROADMAP.md', content), ref('.planning/ROADMAP.md'));
+    const groups = result.structured?.milestoneGroups as { version: string | null }[];
+    expect(groups[0].version).toBeNull();
+  });
+
   // WR-01 regression: an interior non-`Phase N:` heading (e.g. a hand-authored `#### Notes`
   // subsection) must NOT close the current phase block — everything up to the NEXT `Phase N:`
   // heading belongs to the current phase, including fields that appear after the interior heading.

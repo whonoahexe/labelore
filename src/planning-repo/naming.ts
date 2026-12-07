@@ -190,7 +190,14 @@ export type MilestoneFileNameResult = MilestoneFileNameMatch | NameNoMatch;
 
 // gsd-core/bin/lib/artifacts.cjs, CANONICAL_PATTERNS: /^v\d+\.\d+(?:\.\d+)?-.*\.md$/i
 // GSD-DOMAIN.md "Milestone archive naming": ^v(\d+)\.(\d+)(?:\.(\d+))?-(.+)$
-const MILESTONE_FILE_RE = /^(v\d+\.\d+(?:\.\d+)?)-(.+)\.md$/i;
+// Labelore deliberately widens these to a bare major (`v1`) and up to four parts: real GSD projects
+// archive milestones as `v1-ROADMAP.md` / `v1-phases/`, so Labelore stays lenient and still degrades
+// rather than breaks. This one source is the filename AND route version grammar; it matches the
+// `v\d+(?:\.\d+){0,3}` convention of the MILESTONES.md and RETROSPECTIVE.md handlers. Bounded repeat,
+// no nested quantifiers: linear time on untrusted names.
+export const MILESTONE_VERSION_SOURCE = 'v\\d+(?:\\.\\d+){0,3}';
+
+const MILESTONE_FILE_RE = new RegExp(`^(${MILESTONE_VERSION_SOURCE})-(.+)\\.md$`, 'i');
 
 export function parseMilestoneFileName(fileName: string): MilestoneFileNameResult {
   const m = fileName.match(MILESTONE_FILE_RE);
@@ -205,7 +212,7 @@ export interface MilestonePhasesDirMatch {
 export type MilestonePhasesDirResult = MilestonePhasesDirMatch | NameNoMatch;
 
 // GSD-DOMAIN.md "Milestone archive naming": milestones/vX.Y-phases/NN-slug/...
-const MILESTONE_PHASES_DIR_RE = /^(v\d+\.\d+(?:\.\d+)?)-phases$/i;
+const MILESTONE_PHASES_DIR_RE = new RegExp(`^(${MILESTONE_VERSION_SOURCE})-phases$`, 'i');
 
 export function parseMilestonePhasesDirName(dirName: string): MilestonePhasesDirResult {
   const m = dirName.match(MILESTONE_PHASES_DIR_RE);
@@ -214,7 +221,7 @@ export function parseMilestonePhasesDirName(dirName: string): MilestonePhasesDir
 }
 
 // The archived quick tasks of a shipped milestone: milestones/vX.Y-quick/<task>/...
-const MILESTONE_QUICK_DIR_RE = /^(v\d+\.\d+(?:\.\d+)?)-quick$/i;
+const MILESTONE_QUICK_DIR_RE = new RegExp(`^(${MILESTONE_VERSION_SOURCE})-quick$`, 'i');
 
 export function parseMilestoneQuickDirName(dirName: string): MilestonePhasesDirResult {
   const m = dirName.match(MILESTONE_QUICK_DIR_RE);
@@ -287,7 +294,10 @@ const CANONICAL_EXACT = new Set([
 ]);
 
 // gsd-core/bin/lib/artifacts.cjs, CANONICAL_PATTERNS — pattern-match canonical file names.
-const CANONICAL_PATTERNS = [/^v\d+\.\d+(?:\.\d+)?-MILESTONE-AUDIT\.md$/i, /^v\d+\.\d+(?:\.\d+)?-.*\.md$/i];
+const CANONICAL_PATTERNS = [
+  new RegExp(`^${MILESTONE_VERSION_SOURCE}-MILESTONE-AUDIT\\.md$`, 'i'),
+  new RegExp(`^${MILESTONE_VERSION_SOURCE}-.*\\.md$`, 'i'),
+];
 
 /**
  * True if `filename` (basename only) matches a canonical `.planning/` root artifact — either an

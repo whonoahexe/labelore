@@ -194,7 +194,7 @@ function extractMilestoneGroups(body: string): MilestoneExtraction {
   let match: RegExpExecArray | null;
   while ((match = detailsRe.exec(body)) !== null) {
     const summaryText = match[1].trim();
-    const versionMatch = summaryText.match(/v(\d+(?:\.\d+)+)/i);
+    const versionMatch = summaryText.match(/\bv(\d+(?:\.\d+){0,3})\b/i);
     const lineStates = extractPhaseLineStates(match[2]);
     groups.push({
       summary: summaryText,

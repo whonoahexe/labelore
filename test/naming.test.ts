@@ -136,11 +136,35 @@ describe('parseMilestoneFileName', () => {
   it('parses version and document token', () => {
     expect(parseMilestoneFileName('v1.0-ROADMAP.md')).toEqual({ matched: true, version: 'v1.0', document: 'ROADMAP' });
   });
+
+  it('parses a bare-major version', () => {
+    expect(parseMilestoneFileName('v1-ROADMAP.md')).toEqual({ matched: true, version: 'v1', document: 'ROADMAP' });
+    expect(parseMilestoneFileName('V3-MILESTONE-AUDIT.md')).toEqual({
+      matched: true,
+      version: 'V3',
+      document: 'MILESTONE-AUDIT',
+    });
+  });
+
+  it('does not match names that are not versions', () => {
+    expect(parseMilestoneFileName('version-notes.md')).toEqual({ matched: false });
+    expect(parseMilestoneFileName('v-ROADMAP.md')).toEqual({ matched: false });
+  });
 });
 
 describe('parseMilestonePhasesDirName', () => {
   it('parses the archived-phases directory version', () => {
     expect(parseMilestonePhasesDirName('v2.0-phases')).toEqual({ matched: true, version: 'v2.0' });
+  });
+
+  it('parses a bare-major archived-phases directory', () => {
+    expect(parseMilestonePhasesDirName('v1-phases')).toEqual({ matched: true, version: 'v1' });
+  });
+
+  it('does not match non-version prefixes', () => {
+    for (const name of ['v-phases', 'version-phases', '01-phases']) {
+      expect(parseMilestonePhasesDirName(name)).toEqual({ matched: false });
+    }
   });
 
   it('does not match a plain phases directory', () => {
@@ -152,6 +176,11 @@ describe('parseMilestoneQuickDirName', () => {
   it('parses the archived-quick-tasks directory version', () => {
     expect(parseMilestoneQuickDirName('v1.1-quick')).toEqual({ matched: true, version: 'v1.1' });
     expect(parseMilestoneQuickDirName('V2.0.1-QUICK')).toEqual({ matched: true, version: 'V2.0.1' });
+  });
+
+  it('parses a bare-major archived-quick-tasks directory', () => {
+    expect(parseMilestoneQuickDirName('v2-quick')).toEqual({ matched: true, version: 'v2' });
+    expect(parseMilestoneQuickDirName('v1-phases')).toEqual({ matched: false });
   });
 
   it('does not match the live quick directory or the archived phases directory', () => {
@@ -167,6 +196,11 @@ describe('isCanonicalRootFile', () => {
 
   it('recognizes a version-stamped pattern canonical file', () => {
     expect(isCanonicalRootFile('v1.0-MILESTONE-AUDIT.md')).toBe(true);
+  });
+
+  it('recognizes bare-major version-stamped canonical files', () => {
+    expect(isCanonicalRootFile('v1-MILESTONE-AUDIT.md')).toBe(true);
+    expect(isCanonicalRootFile('v2-ROADMAP.md')).toBe(true);
   });
 
   it('does not recognize an arbitrary filename', () => {

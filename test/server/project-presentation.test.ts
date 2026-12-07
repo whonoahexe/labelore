@@ -4,6 +4,8 @@ import { InMemoryPlanningFilesystem } from '../../src/planning-fs/in-memory-fs.t
 import { LocalFsPlanningFilesystem } from '../../src/planning-fs/local-fs.ts';
 import { PlanningRepository } from '../../src/planning-repo/snapshot.ts';
 import { projectPlanCheckpoints, segmentPlanBody } from '../../src/rendering/plan-segments.ts';
+import { buildRoadmapViewModel } from '../../src/presentation/roadmap.ts';
+import { buildTraceabilityViewModel } from '../../src/presentation/traceability.ts';
 import { toProjectPresentation } from '../../src/server/project-presentation.ts';
 import type { ProjectSnapshot } from '../../src/planning-repo/types.ts';
 
@@ -426,5 +428,59 @@ status: complete
         status: 'pending',
       }),
     ]);
+  });
+});
+
+describe('bare-major milestone versions (v1, v2)', () => {
+  const requirements = `# Requirements Archive: v1
+
+## v1 Requirements
+
+### Core
+
+- [x] **CORE-01**: The engine starts.
+`;
+
+  async function bareMajorPresentation() {
+    return presentationOf({
+      '.planning/STATE.md': '---\nmilestone: v3\n---\n\n# Project State\n',
+      '.planning/ROADMAP.md': `# Roadmap
+
+<details>
+<summary>✅ v1 Engine (Phases 1-1): SHIPPED 2026-11-22</summary>
+
+### Phase 1: Bootstrap
+**Goal**: Start
+
+</details>
+
+<details>
+<summary>✅ v2 Service (Phases 2-2): SHIPPED 2026-12-05</summary>
+
+### Phase 2: Service
+**Goal**: Serve
+
+</details>
+
+### Phase 3: Live
+**Goal**: Next
+`,
+      '.planning/phases/03-live/03-CONTEXT.md': '<domain>x</domain>',
+      '.planning/milestones/v1-phases/01-bootstrap/01-CONTEXT.md': '<domain>x</domain>',
+      '.planning/milestones/v2-phases/02-service/02-CONTEXT.md': '<domain>x</domain>',
+      '.planning/milestones/v1-ROADMAP.md': '# Roadmap v1\n',
+      '.planning/milestones/v1-REQUIREMENTS.md': requirements,
+    });
+  }
+
+  it('lists the archived milestones in the roadmap history, each with phases', async () => {
+    const view = buildRoadmapViewModel(await bareMajorPresentation());
+    expect(view.history.map((m) => m.version)).toEqual(['v1', 'v2']);
+    for (const milestone of view.history) expect(milestone.phases.length).toBeGreaterThan(0);
+  });
+
+  it('lists the archived requirements of a bare-major milestone', async () => {
+    const view = buildTraceabilityViewModel(await bareMajorPresentation());
+    expect(view.archivedMilestones.map((m) => m.version)).toEqual(['v1']);
   });
 });
