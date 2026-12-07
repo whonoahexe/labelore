@@ -371,6 +371,23 @@ describe('requirementPreviews / lineageLinks', () => {
     expect(live['VIEW-01'].location).toBe('.planning/milestones/v1.1-REQUIREMENTS.md');
   });
 
+  it('resolves bare-major archives: own milestone file first, then newest first across mixed shapes', () => {
+    const bare: SummaryPresentation = {
+      artifacts: [
+        file('.planning/REQUIREMENTS.md', [{ id: 'BOTH-01', text: 'Root both', checked: true }]),
+        file('.planning/milestones/v1-REQUIREMENTS.md', [{ id: 'BOTH-01', text: 'v1 both', checked: true }, { id: 'ONE-01', text: 'One', checked: true }, { id: 'ALL-01', text: 'v1 all', checked: true }]),
+        file('.planning/milestones/v1.1-REQUIREMENTS.md', [{ id: 'ALL-01', text: 'v1.1 all', checked: true }]),
+        file('.planning/milestones/v2-REQUIREMENTS.md', [{ id: 'ALL-01', text: 'v2 all', checked: true }]),
+      ],
+      milestones: [],
+    };
+    const own = requirementPreviews(bare, '.planning/milestones/v1-phases/01-x/01-01-SUMMARY.md', refs('BOTH-01'), false);
+    expect(own['BOTH-01']).toMatchObject({ text: 'v1 both', location: '.planning/milestones/v1-REQUIREMENTS.md' });
+    const live = requirementPreviews(bare, '.planning/phases/03-y/03-01-SUMMARY.md', refs('ALL-01', 'ONE-01'), false);
+    expect(live['ALL-01'].location).toBe('.planning/milestones/v2-REQUIREMENTS.md');
+    expect(live['ONE-01'].location).toBe('.planning/milestones/v1-REQUIREMENTS.md');
+  });
+
   it('answers an unknown ID with the summary’s own state and no link', () => {
     const quick = requirementPreviews(presentation, '.planning/quick/260101-abc-x/260101-abc-SUMMARY.md', [{ id: 'B3-01', state: 'completed' }, { id: 'B3-02', state: 'pending' }, { id: 'B3-03', state: 'partial' }], true);
     expect(quick['B3-01']).toMatchObject({ found: false, status: 'Complete in this summary', location: '—', phase: '—', url: null });

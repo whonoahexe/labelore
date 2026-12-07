@@ -1133,19 +1133,23 @@ export interface RequirementPreview {
 
 const ROOT_REQUIREMENTS = '.planning/REQUIREMENTS.md';
 
-/** The version in `.planning/milestones/vX.Y-phases/...` or `.../vX.Y-quick/...`, or null. */
+/** The version in `.planning/milestones/vN-phases/...` or `.../vN.M-quick/...` (bare major or dotted), or null. */
 function milestoneOf(path: string): string | null {
-  const match = /(?:^|\/)milestones\/(v\d{1,3}\.\d{1,3}(?:\.\d{1,3})?)-(?:phases|quick)\//.exec(path.slice(0, 400));
+  const match = /(?:^|\/)milestones\/(v\d{1,3}(?:\.\d{1,3}){0,3})-(?:phases|quick)\//.exec(path.slice(0, 400));
   return match === null ? null : match[1];
 }
 
+/** The numeric parts of an archive's version, padded to four (`v1` equals `v1.0`), or null. */
 function versionOf(path: string): number[] | null {
-  const match = /milestones\/v(\d{1,3})\.(\d{1,3})(?:\.(\d{1,3}))?-REQUIREMENTS\.md$/.exec(path.slice(0, 400));
-  return match === null ? null : [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)];
+  const match = /milestones\/v(\d{1,3}(?:\.\d{1,3}){0,3})-REQUIREMENTS\.md$/.exec(path.slice(0, 400));
+  if (match === null) return null;
+  const parts = match[1].split('.').map(Number);
+  while (parts.length < 4) parts.push(0);
+  return parts;
 }
 
 function newestFirst(a: number[], b: number[]): number {
-  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return b[i] - a[i];
+  for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return b[i] - a[i];
   return 0;
 }
 
