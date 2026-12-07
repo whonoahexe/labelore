@@ -158,7 +158,7 @@ export function phaseSegmentOf(address: PhaseAddress | PhaseIdentity): string {
 const MILESTONE_ESCAPE = 'milestone-';
 
 /**
- * The URL segment of a milestone version. A GSD-shaped version (`v1.1`, `v2.0.3`) is its own segment. Any
+ * The URL segment of a milestone version. A GSD-shaped version (`v1`, `v1.1`, `v2.0.3`) is its own segment. Any
  * other version (`v1.0 / 旧`, or a word the parser reserves such as `roadmap` or `phase-2`) gets exactly one
  * `milestone-` prefix and its encoded text, so it can never be read as a page, a phase or a document; the
  * parser strips exactly one prefix and decodes the rest.

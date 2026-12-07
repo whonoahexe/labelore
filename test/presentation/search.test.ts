@@ -125,6 +125,36 @@ describe('buildSearchSections - row rules', () => {
     expect(sections.milestones[0].groups.map((group) => group.kind)).toEqual(['milestone-files']);
   });
 
+  it('places bare-major milestone-root hits with their milestone', () => {
+    const view = presentation({
+      milestones: [milestone({ key: 'm~v1', archived: true, version: 'v1', name: 'v1', phases: [] })],
+      artifacts: [
+        artifact({ path: 'milestones/v1-ROADMAP.md', location: 'milestone-root', kind: 'roadmap' }),
+        artifact({ path: 'milestones/v1-research/ARCHITECTURE.md', location: 'milestone-root', kind: 'markdown' }),
+        artifact({ path: 'milestones/v1-quick/261118-2cd-x/PLAN.md', location: 'milestone-root', kind: 'plan' }),
+      ],
+    });
+    const sections = buildSearchSections(
+      [
+        hit({ path: 'milestones/v1-ROADMAP.md' }),
+        hit({ path: 'milestones/v1-research/ARCHITECTURE.md' }),
+        hit({ path: 'milestones/v1-quick/261118-2cd-x/PLAN.md' }),
+      ],
+      view,
+    );
+    expect(sections.milestones.map((entry) => entry.key)).toEqual(['m~v1']);
+    const groups = sections.milestones[0].groups;
+    expect(groups.map((group) => group.kind).sort()).toEqual(['milestone-files', 'quick']);
+    const files = groups.find((group) => group.kind === 'milestone-files');
+    expect(files?.rows.map((row) => row.path).sort()).toEqual([
+      'milestones/v1-ROADMAP.md',
+      'milestones/v1-research/ARCHITECTURE.md',
+    ]);
+    expect(groups.find((group) => group.kind === 'quick')?.rows.map((row) => row.path)).toEqual([
+      'milestones/v1-quick/261118-2cd-x/PLAN.md',
+    ]);
+  });
+
   it('clusters within a group by kind (plan, summary, context, generic) then path ascending (D-07)', () => {
     const activePhase = phase({ key: 'p~a', milestoneKey: 'm~current', name: 'Phase A' });
     const view = presentation({

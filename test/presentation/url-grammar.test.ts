@@ -239,6 +239,7 @@ describe('addressOfPath - root files', () => {
     'roadmap.md',
     'ROADMAP.json',
     'V1.2.md',
+    'v1.md',
     'phase-3.md',
     'Milestone-x.md',
   ])('the root file %s would shadow a page or a prefix, so it takes the file/ address', (name) => {
@@ -248,7 +249,7 @@ describe('addressOfPath - root files', () => {
 });
 
 describe('segments of milestones and phases', () => {
-  it.each(['v1.1', 'v2.0.3', 'V1.1'])('a GSD-shaped version %s is its own segment', (version) => {
+  it.each(['v1', 'V3', 'v1.1', 'v2.0.3', 'V1.1'])('a GSD-shaped version %s is its own segment', (version) => {
     expect(milestoneSegmentOf(version)).toBe(version);
   });
 
@@ -256,12 +257,17 @@ describe('segments of milestones and phases', () => {
     ['v1.0 / 旧', 'milestone-v1.0%20%2F%20%E6%97%A7'],
     ['roadmap', 'milestone-roadmap'],
     ['phase-2', 'milestone-phase-2'],
-    ['v1', 'milestone-v1'],
+    ['v', 'milestone-v'],
     ['1.1', 'milestone-1.1'],
   ])('the version %s gets one milestone- prefix and parses back to the exact version', (version, segment) => {
     expect(milestoneSegmentOf(version)).toBe(segment);
     expect(routeOf(`/${segment}`)).toEqual({ kind: 'milestone', milestone: version });
     expect(routeOf(`/${segment}/overview`)).toEqual({ kind: 'overview', milestone: version });
+  });
+
+  it('reads a bare-major version segment as its own milestone', () => {
+    expect(routeOf('/v1')).toEqual({ kind: 'milestone', milestone: 'v1' });
+    expect(routeOf('/v1/overview')).toEqual({ kind: 'overview', milestone: 'v1' });
   });
 
   it('refuses an empty version or phase number', () => {

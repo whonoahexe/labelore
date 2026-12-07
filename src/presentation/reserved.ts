@@ -3,6 +3,8 @@
 // reads RESERVED_SLUGS so a project folder named like any of these words can never become a first
 // path segment that the server or the router would take for something else.
 
+import { MILESTONE_VERSION_SOURCE } from '../planning-repo/naming.ts';
+
 /** URL prefixes the Hono app owns in dev mode: the API only. Sketch files are served inside it, under
  * /api/projects/<slug>/sketch-files/, so the bare and trailing-slash sketches addresses
  * (`/sketches`, `/sketches/`, `/<slug>/sketches`) are client pages only. */
@@ -46,9 +48,10 @@ export const PROJECT_PAGES = ['roadmap', 'search', 'traceability', 'research', '
  * with one unescaped: `phase-5` is a phase and `milestone-x` is an escaped milestone version. */
 export const RESERVED_SEGMENT_PREFIXES = ['phase-', 'milestone-'] as const;
 
-/** The version shape GSD writes (`v1.1`, `v2.0.3`): a milestone version in this shape is its own URL
- * segment; any other version gets the `milestone-` escape. Case-insensitive, like the naming grammar. */
-export const GSD_VERSION_PATTERN = /^v\d+\.\d+(?:\.\d+)?$/i;
+/** The version shape GSD writes (`v1`, `v1.1`, `v2.0.3`): a milestone version in this shape is its own URL
+ * segment; any other version gets the `milestone-` escape. Built from the naming grammar's own source, so
+ * the route and filename shapes cannot drift apart. Case-insensitive, like the naming grammar. */
+export const GSD_VERSION_PATTERN = new RegExp(`^${MILESTONE_VERSION_SOURCE}$`, 'i');
 
 /** Root-file tokens a file may not take (the file takes its `file/` address instead): the pages a
  * project owns, the settings address (only config.json has it) and the milestone overview word. The

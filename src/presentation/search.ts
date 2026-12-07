@@ -9,7 +9,7 @@
 // the MiniSearch/index-construction layer. `SearchHitLike` below is a structural redeclaration of
 // search-index.ts's `SearchHit` shape for exactly that reason: TypeScript's structural typing means
 // a real `SearchHit[]` satisfies it without an import.
-import { parseMilestoneFileName, parseMilestoneQuickDirName } from '../planning-repo/naming.ts';
+import { MILESTONE_VERSION_SOURCE, parseMilestoneFileName, parseMilestoneQuickDirName } from '../planning-repo/naming.ts';
 import type { ArtifactDto, MilestoneDto, ProjectPresentation } from '../server/project-presentation.ts';
 import { artifactWarningTone, type ArtifactWarningTone } from './artifact-warning-tone.ts';
 import { rootDocumentRedirect, sourceUrlOf } from './root-redirects.ts';
@@ -141,7 +141,7 @@ const OUTSIDE_LABELS: Record<SearchOutsideGroupKey, string> = {
 };
 
 // A folder under milestones/ that starts with a GSD version and a hyphen belongs to that milestone.
-const MILESTONE_FOLDER_PREFIX = /^(v\d+\.\d+(?:\.\d+)?)-/i;
+const MILESTONE_FOLDER_PREFIX = new RegExp(`^(${MILESTONE_VERSION_SOURCE})-`, 'i');
 
 type SectionPlace =
   | { kind: 'phase'; milestoneKey: string; phaseKey: string }
