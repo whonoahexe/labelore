@@ -1,8 +1,69 @@
 # Labelore
 
-Labelore is a read-only web dashboard for a GSD `.planning/` directory. Point it at any GSD-managed
-project and it shows where the work stands, what every phase and plan contains, and where the
-decisions, learnings and review findings are buried.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
+  <img src="docs/screenshots/dashboard-light.png" alt="The Labelore dashboard: the project overview with a then, now and next strip, and the blocking items below it" width="100%">
+</picture>
+
+Labelore is a read-only web dashboard for a GSD `.planning/` directory. GSD writes a lot down: the
+roadmap, plans and summaries, research, reviews and decisions. Labelore turns a project's `.planning/`
+into a dashboard that shows where the work stands and what is blocking it, and opens every artifact as
+a designed page instead of a raw file. Search and a quick-jump palette take you to any page, file or
+requirement. It never writes to the project, runs locally, and opens from inside a GSD project with
+`/gsd-labelore`.
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/roadmap-dark.png">
+        <img src="docs/screenshots/roadmap-light.png" alt="The roadmap: a shipped milestone with its phases, plan completion and dependencies" width="100%">
+      </picture>
+      <br><b>Roadmap</b><br>Milestones and phases with plan completion and dependencies.
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/research-dark.png">
+        <img src="docs/screenshots/research-light.png" alt="The project research as a briefing, with a summary and spines for stack, features, architecture and pitfalls" width="100%">
+      </picture>
+      <br><b>Research</b><br>The project research as a briefing: stack, features, architecture and pitfalls.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/traceability-dark.png">
+        <img src="docs/screenshots/traceability-light.png" alt="Traceability: each requirement with its status and the phase that covers it" width="100%">
+      </picture>
+      <br><b>Traceability</b><br>Every requirement, its status and the phases that cover it.
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/sidebar-dark.png">
+        <img src="docs/screenshots/sidebar-light.png" alt="The planning files drawer, walked from a milestone to a phase and its plans" width="100%">
+      </picture>
+      <br><b>Planning files</b><br>Every file GSD wrote, by milestone, phase and quick task.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-dark.png">
+        <img src="docs/screenshots/review-light.png" alt="A code review report with its findings meter and the count of findings by severity" width="100%">
+      </picture>
+      <br><b>Code review</b><br>Findings by severity and what is still open.
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-pace-dark.png">
+        <img src="docs/screenshots/dashboard-pace-light.png" alt="The pace panel: execution time, plans completed and a chart of how long each plan took" width="100%">
+      </picture>
+      <br><b>Pace</b><br>How fast plans land.
+    </td>
+  </tr>
+</table>
+
+These screenshots show Labelore reading its own `.planning/` folder.
 
 ## Requirements
 
@@ -112,6 +173,10 @@ npm start -- /path/to/project
 
 It prints `Open http://127.0.0.1:PORT` with the port it chose, so read the address from that line
 rather than expecting a fixed one. Add `--port <n>` to pin the port. `npm test` runs the tests.
+
+Maintainers regenerate the README images with `npm run screenshots`. It runs an isolated server on this
+checkout's own `.planning/`, needs the local private-names list, and finds Chrome through
+`LABELORE_CHROME`.
 
 ## License
 
