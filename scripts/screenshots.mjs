@@ -1,4 +1,4 @@
-/* global document, NodeFilter */
+/* global document, window, NodeFilter */
 // Regenerates the README screenshots from Labelore's own .planning/ (run: `npm run screenshots`).
 //
 //   node scripts/screenshots.mjs [--only <name>]... [--prove-gate]
@@ -39,12 +39,60 @@ const THEME_STORAGE_KEY = 'labelore-theme';
 const THEMES = ['light', 'dark'];
 const LIVE_PORT = 4173;
 
+/** Waits until window.scrollY holds still (two equal reads 250 ms apart), up to 3 s. */
+async function settleScroll(page) {
+  let last = await page.evaluate(() => window.scrollY);
+  for (let waited = 0; waited < 3000; waited += 250) {
+    await page.waitForTimeout(250);
+    const now = await page.evaluate(() => window.scrollY);
+    if (now === last) return;
+    last = now;
+  }
+}
+
+/** Scrolls the pace chart to just under the sticky header, so the figure and its chart fill the frame. */
+async function preparePace(page) {
+  const rail = page.locator('.pace-rail').first();
+  if ((await rail.count()) === 0) return 'the pace rail (.pace-rail) is missing';
+  await rail.evaluate((element) => {
+    const top = element.getBoundingClientRect().top + window.scrollY - 88;
+    window.scrollTo({ top, behavior: 'instant' });
+  });
+  await page.waitForTimeout(1000);
+  return null;
+}
+
+/** Opens the sidebar drawer and walks it to a phase's plans. */
+async function prepareSidebar(page) {
+  const trigger = page.locator('.sidebar-trigger').first();
+  if ((await trigger.count()) === 0) return 'the sidebar trigger (.sidebar-trigger) is missing';
+  await trigger.click();
+  const drawer = page.locator('.sidebar-drawer');
+  await drawer.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+  if (!(await drawer.isVisible())) return 'the sidebar drawer did not open';
+  const milestone = drawer.locator('.places-row', { hasText: 'Wayfinding' }).first();
+  if ((await milestone.count()) === 0) return 'the "Wayfinding" milestone row is missing from the drawer';
+  await milestone.click();
+  const phase = page.locator('.places-row', { hasText: 'Several Projects and a Switcher' }).first();
+  await phase.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+  if ((await phase.count()) === 0) return 'the "Several Projects and a Switcher" phase row is missing';
+  await phase.click();
+  await page.waitForTimeout(400);
+  return null;
+}
+
 /**
  * The views. `address` follows /<slug>; every address except `/` and `/research` must be an artifact key in
  * the project's presentation payload. `prepare(page)` runs before masking and returns a FAIL reason or null.
  */
 const SHOTS = [
   { name: 'dashboard', address: '/', prepare: async () => null },
+  { name: 'dashboard-pace', address: '/', prepare: preparePace },
+  { name: 'roadmap', address: '/v2.1/roadmap', prepare: async (page) => (await settleScroll(page), null) },
+  { name: 'research', address: '/research', prepare: async () => null },
+  { name: 'traceability', address: '/v2.1/requirements', prepare: async (page) => (await settleScroll(page), null) },
+  { name: 'sidebar', address: '/', prepare: prepareSidebar },
+  { name: 'review', address: '/v2.1/phase-13/review', prepare: async () => null },
 ];
 
 const failures = [];
@@ -406,7 +454,7 @@ async function main() {
       const keys = new Set((payload.artifacts ?? []).map((artifact) => artifact.key));
       let allOk = true;
       for (const shot of chosen) {
-        if (shot.address !== '/' && shot.address !== '/research' && !keys.has(shot.address.slice(1))) {
+        if (shot.address !== '/' && shot.address !== '/research' && !keys.has(shot.address)) {
           report(`FAIL ${shot.name}: ${shot.address} is not in the project's payload`);
           allOk = false;
           continue;
